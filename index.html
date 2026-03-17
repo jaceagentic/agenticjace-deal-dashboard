@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deal Dashboard — agenticjace</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --border: #2a2a2a;
+      --text: #ffffff;
+      --muted: #888888;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 900px;
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.925rem;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .field select option {
+      background: #1a1a1a;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .result-row .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .result-row .value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .traffic-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot.yellow { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+    .dot.red { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+    .scorecard-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scorecard-row:last-child { border-bottom: none; }
+
+    .scorecard-row .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .scorecard-row .val {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .tag.green { background: rgba(34,197,94,0.15); color: var(--green); }
+    .tag.yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+    .tag.red { background: rgba(239,68,68,0.15); color: var(--red); }
+    .tag.neutral { background: rgba(136,136,136,0.15); color: var(--muted); }
+
+    .span-2 { grid-column: span 2; }
+    @media (max-width: 640px) { .span-2 { grid-column: span 1; } }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .summary-cell {
+      background: var(--surface);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .summary-cell .s-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-cell .s-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Deal Dashboard</h1>
+    <p>Real-time NOI & returns calculator — agenticjace</p>
+  </header>
+
+  <div class="grid" style="max-width:900px; margin-bottom:16px;">
+
+    <!-- NOI Inputs -->
+    <div class="card">
+      <h2>Property Inputs</h2>
+      <div class="field">
+        <label>Asset Type</label>
+        <select id="assetType">
+          <option value="rv">RV Park</option>
+          <option value="storage">Self Storage</option>
+          <option value="marina">Marina</option>
+          <option value="flip">Fix &amp; Flip</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Asking Price ($)</label>
+        <input type="number" id="askingPrice" placeholder="2500000" value="">
+      </div>
+      <div class="field">
+        <label>Gross Revenue ($/yr)</label>
+        <input type="number" id="grossRevenue" placeholder="300000" value="">
+      </div>
+      <div class="field">
+        <label>Vacancy (%)</label>
+        <input type="number" id="vacancy" placeholder="10" value="" min="0" max="100">
+      </div>
+      <div class="field">
+        <label>Operating Expenses ($/yr)</label>
+        <input type="number" id="opex" placeholder="120000" value="">
+      </div>
+      <div class="field">
+        <label>Price per Unit ($)</label>
+        <input type="number" id="pricePerUnit" placeholder="50000" value="">
+      </div>
+    </div>
+
+    <!-- Financing Inputs -->
+    <div class="card">
+      <h2>Financing</h2>
+      <div class="field">
+        <label>Down Payment (%)</label>
+        <input type="number" id="downPct" placeholder="25" value="" min="0" max="100">
+      </div>
+      <div class="field">
+        <label>Interest Rate (%)</label>
+        <input type="number" id="interestRate" placeholder="7.0" value="" step="0.1">
+      </div>
+      <div class="field">
+        <label>Loan Term (years)</label>
+        <input type="number" id="loanTerm" placeholder="25" value="" min="1" max="40">
+      </div>
+
+      <hr class="divider">
+      <h2>Calculated Financing</h2>
+      <div class="result-row">
+        <span class="label">Down Payment</span>
+        <span class="value" id="r-downAmt">—</span>
+      </div>
+      <div class="result-row">
+        <span class="label">Loan Amount</span>
+        <span class="value" id="r-loanAmt">—</span>
+      </div>
+      <div class="result-row">
+        <span class="label">Annual Debt Service</span>
+        <span class="value" id="r-annualDebt">—</span>
+      </div>
+      <div class="result-row">
+        <span class="label">Monthly Payment</span>
+        <span class="value" id="r-monthly">—</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Summary Bar -->
+  <div style="max-width:900px; margin-bottom:16px;">
+    <div class="summary-grid">
+      <div class="summary-cell">
+        <div class="s-label">NOI</div>
+        <div class="s-value" id="s-noi">—</div>
+      </div>
+      <div class="summary-cell">
+        <div class="s-label">Cap Rate</div>
+        <div class="s-value" id="s-caprate">—</div>
+      </div>
+      <div class="summary-cell">
+        <div class="s-label">Cash-on-Cash</div>
+        <div class="s-value" id="s-coc">—</div>
+      </div>
+      <div class="summary-cell">
+        <div class="s-label">Annual Cash Flow</div>
+        <div class="s-value" id="s-cf">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scorecard -->
+  <div class="grid" style="max-width:900px;">
+    <div class="card span-2">
+      <h2>Deal Scorecard</h2>
+      <div class="scorecard-row">
+        <span class="label">Asset Type</span>
+        <span class="val" id="sc-asset">—</span>
+      </div>
+      <div class="scorecard-row">
+        <span class="label">Cap Rate</span>
+        <span class="val">
+          <span class="traffic-light">
+            <span class="dot" id="sc-dot"></span>
+            <span id="sc-caprate">—</span>
+          </span>
+          &nbsp;<span id="sc-caprate-tag" class="tag neutral"></span>
+        </span>
+      </div>
+      <div class="scorecard-row">
+        <span class="label">Price per Unit</span>
+        <span class="val" id="sc-ppu">—</span>
+      </div>
+      <div class="scorecard-row">
+        <span class="label">DSCR</span>
+        <span class="val">
+          <span id="sc-dscr">—</span>
+          &nbsp;<span id="sc-dscr-tag" class="tag neutral"></span>
+        </span>
+      </div>
+      <div class="scorecard-row">
+        <span class="label">Meets Minimum Cap Rate (8%)</span>
+        <span class="val" id="sc-meets">—</span>
+      </div>
+      <div class="scorecard-row">
+        <span class="label">Overall Signal</span>
+        <span class="val" id="sc-signal">—</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ids = ['assetType','askingPrice','grossRevenue','vacancy','opex','pricePerUnit','downPct','interestRate','loanTerm'];
+    ids.forEach(id => document.getElementById(id).addEventListener('input', calculate));
+
+    function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+    function fmt(n, prefix='$') {
+      if (!isFinite(n)) return '—';
+      return prefix + Math.round(n).toLocaleString();
+    }
+    function fmtPct(n) {
+      if (!isFinite(n) || isNaN(n)) return '—';
+      return n.toFixed(2) + '%';
+    }
+
+    function monthlyPayment(principal, annualRate, years) {
+      if (principal <= 0 || annualRate <= 0 || years <= 0) return 0;
+      const r = annualRate / 100 / 12;
+      const n = years * 12;
+      return principal * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+    }
+
+    function set(id, val) { document.getElementById(id).textContent = val; }
+
+    function calculate() {
+      const asking = v('askingPrice');
+      const gross = v('grossRevenue');
+      const vac = v('vacancy');
+      const opex = v('opex');
+      const ppu = v('pricePerUnit');
+      const downPct = v('downPct');
+      const rate = v('interestRate');
+      const term = v('loanTerm');
+      const assetType = document.getElementById('assetType').value;
+      const assetLabel = document.getElementById('assetType').selectedOptions[0].text;
+
+      // NOI
+      const effectiveRevenue = gross * (1 - vac / 100);
+      const noi = effectiveRevenue - opex;
+
+      // Cap Rate
+      const capRate = asking > 0 ? (noi / asking) * 100 : NaN;
+
+      // Financing
+      const downAmt = asking * downPct / 100;
+      const loanAmt = asking - downAmt;
+      const monthly = monthlyPayment(loanAmt, rate, term);
+      const annualDebt = monthly * 12;
+
+      // Cash Flow & CoC
+      const annualCF = noi - annualDebt;
+      const coc = downAmt > 0 ? (annualCF / downAmt) * 100 : NaN;
+
+      // DSCR
+      const dscr = annualDebt > 0 ? noi / annualDebt : NaN;
+
+      // Summary bar
+      set('s-noi', noi !== 0 ? fmt(noi) : '—');
+      set('s-caprate', isFinite(capRate) ? fmtPct(capRate) : '—');
+      set('s-coc', isFinite(coc) ? fmtPct(coc) : '—');
+      set('s-cf', isFinite(annualCF) && annualDebt > 0 ? fmt(annualCF) : '—');
+
+      // Financing results
+      set('r-downAmt', downAmt > 0 ? fmt(downAmt) : '—');
+      set('r-loanAmt', loanAmt > 0 ? fmt(loanAmt) : '—');
+      set('r-annualDebt', annualDebt > 0 ? fmt(annualDebt) : '—');
+      set('r-monthly', monthly > 0 ? fmt(monthly) : '—');
+
+      // Scorecard
+      set('sc-asset', assetLabel);
+      set('sc-caprate', isFinite(capRate) ? fmtPct(capRate) : '—');
+      set('sc-ppu', ppu > 0 ? fmt(ppu) : '—');
+
+      // Cap rate dot & tag
+      const dot = document.getElementById('sc-dot');
+      const tag = document.getElementById('sc-caprate-tag');
+      if (isFinite(capRate) && capRate > 0) {
+        if (capRate > 8) {
+          dot.className = 'dot green'; tag.className = 'tag green'; tag.textContent = 'Strong';
+        } else if (capRate >= 6) {
+          dot.className = 'dot yellow'; tag.className = 'tag yellow'; tag.textContent = 'Marginal';
+        } else {
+          dot.className = 'dot red'; tag.className = 'tag red'; tag.textContent = 'Weak';
+        }
+      } else {
+        dot.className = 'dot'; tag.className = 'tag neutral'; tag.textContent = '';
+      }
+
+      // DSCR tag
+      const dscrTag = document.getElementById('sc-dscr-tag');
+      if (isFinite(dscr) && dscr > 0) {
+        set('sc-dscr', dscr.toFixed(2) + 'x');
+        if (dscr >= 1.25) {
+          dscrTag.className = 'tag green'; dscrTag.textContent = 'Good';
+        } else if (dscr >= 1.0) {
+          dscrTag.className = 'tag yellow'; dscrTag.textContent = 'Tight';
+        } else {
+          dscrTag.className = 'tag red'; dscrTag.textContent = 'Neg';
+        }
+      } else {
+        set('sc-dscr', '—'); dscrTag.className = 'tag neutral'; dscrTag.textContent = '';
+      }
+
+      // Meets minimum
+      if (isFinite(capRate) && capRate > 0) {
+        const meetsEl = document.getElementById('sc-meets');
+        if (capRate >= 8) {
+          meetsEl.innerHTML = '<span class="tag green">Yes</span>';
+        } else {
+          meetsEl.innerHTML = '<span class="tag red">No</span>';
+        }
+      } else {
+        set('sc-meets', '—');
+      }
+
+      // Overall signal
+      const signalEl = document.getElementById('sc-signal');
+      if (isFinite(capRate) && isFinite(dscr)) {
+        const score = (capRate >= 8 ? 1 : 0) + (dscr >= 1.25 ? 1 : 0) + (isFinite(coc) && coc >= 8 ? 1 : 0);
+        if (score === 3) {
+          signalEl.innerHTML = '<span class="tag green">Strong Buy</span>';
+        } else if (score === 2) {
+          signalEl.innerHTML = '<span class="tag green">Looks Good</span>';
+        } else if (score === 1) {
+          signalEl.innerHTML = '<span class="tag yellow">Needs Work</span>';
+        } else {
+          signalEl.innerHTML = '<span class="tag red">Pass</span>';
+        }
+      } else {
+        signalEl.innerHTML = '—';
+      }
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
